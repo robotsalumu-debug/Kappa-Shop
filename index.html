@@ -1,1 +1,108 @@
 
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma boutique</title>
+<style>
+body{margin:0;padding:10px 10px 110px;font-family:sans-serif;background:#fff4ee}
+input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:8px;margin:3px 0}
+button{background:#e4572e;color:#fff;border:0;border-radius:6px}
+#liste{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.art{background:#fff;border-radius:8px;padding:8px;font-size:.85rem;min-width:0}
+.img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:4rem}
+.img img{width:100%;height:100%;object-fit:cover}
+.prix{color:#e4572e;font-size:1.2rem;font-weight:bold}
+.bas{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:8px 10px}
+</style>
+<h2>Ma boutique</h2>
+<input id="cherche" placeholder="Chercher" oninput="filtrer()">
+<select id="pour" onchange="filtrer()"><option value="">Pour qui ?</option><option>Femmes</option><option>Hommes</option><option>Filles</option><option>Garçons</option><option>Bébés</option></select>
+<select id="type" onchange="filtrer()"><option value="">Tous les articles</option><option>Chaussures</option><option>Hauts</option><option>Bas</option><option>Tissus</option><option>Accessoires</option><option>Parfums</option><option>Beauté</option></select>
+<div id="liste"></div>
+
+<h3>Mon compte</h3>
+<input id="nom" placeholder="Nom complet *">
+<input id="tel" type="tel" placeholder="Numéro WhatsApp *">
+<input id="ville" placeholder="Ville et adresse *">
+
+<div class="art" style="margin-top:12px">
+Mode de livraison
+<select id="livr"><option>Je viens chercher</option><option>Livraison (frais à convenir)</option></select>
+Mode de paiement
+<select id="paie"><option>À la livraison</option><option>Mobile money</option></select>
+<details><summary>Livraison et délais</summary><p>Livraison en 1 à 3 jours. Frais selon le quartier.</p></details>
+<details><summary>Retours et échanges</summary><p>Échange sous 3 jours, article non porté. Pas de retour des parfums et produits de beauté ouverts.</p></details>
+<details><summary>Guide des tailles</summary><p>S : petit, M : moyen, L : grand, XL : très grand. En cas de doute, écrivez-nous.</p></details>
+<details><summary>Vos informations</summary><p>Votre nom, numéro et adresse servent seulement à votre commande.</p></details>
+<button onclick="contacter()">Nous contacter sur WhatsApp</button>
+</div>
+
+<div class="bas"><b>Total : <span id="total">0</span> $</b>
+<button onclick="commander()">Commander sur WhatsApp</button></div>
+
+<script>
+// Mettez votre numéro : indicatif du pays, sans + ni espaces
+const NUMERO = "000000000000";
+
+// pour qui, type, nom, prix, stock, tailles, emoji, photo, description, détails
+const articles = [
+["Femmes","Hauts","Blouse",8,5,"S,M,L","👚","","Tissu léger","Couleur : blanc. Matière : coton."],
+["Hommes","Bas","Pantalon",12,5,"30,32,34","👖","","Coupe droite","Couleur : noir. Matière : toile."],
+["Filles","Chaussures","Ballerines",9,4,"28,30,32","🥿","","Confortables",""],
+["Garçons","Chaussures","Baskets",10,4,"28,30,32","👟","","Pour le sport",""],
+["Bébés","Chaussures","Chaussons",5,6,"18,19,20","👶","","Très doux",""],
+["Femmes","Tissus","Pagne",15,10,"6 yards","🧵","","Coton coloré","Plusieurs couleurs. 100 % coton."],
+["Femmes","Accessoires","Chaînette",5,10,"Dorée,Argentée","📿","","Bijou fantaisie","Métal fantaisie."],
+["Hommes","Parfums","Parfum homme",12,6,"50 ml,100 ml","🧴","","Senteur boisée","Ingrédients et date d’expiration : voir le flacon."]
+];
+
+articles.forEach(function(a,i){
+liste.innerHTML += `<div class="art">
+<div class="img">${a[7] ? `<img src="${a[7]}" alt="${a[2]}">` : a[6]}</div>
+<b>${a[2]}</b><br>${a[8]}<br><span class="prix">${a[3]} $</span><br>Stock : ${a[4]}
+<select id="o${i}">${a[5].split(",").map(o=>`<option>${o}</option>`).join("")}</select>
+Quantité <input id="q${i}" type="number" min="0" max="${a[4]}" value="0" oninput="calculer()" onchange="this.value=quantite(${i})">
+${a[9] ? `<details><summary>Détails</summary>${a[9]}</details>` : ""}
+</div>`;
+});
+
+function quantite(i){
+const n = parseInt(document.getElementById("q"+i).value) || 0;
+return Math.min(Math.max(n,0), articles[i][4]);
+}
+
+function calculer(){
+total.textContent = articles.reduce((s,a,i)=>s+a[3]*quantite(i),0);
+}
+
+function filtrer(){
+articles.forEach(function(a,i){
+const ok = (!pour.value || a[0]===pour.value) && (!type.value || a[1]===type.value)
+&& a[2].toLowerCase().includes(cherche.value.toLowerCase());
+liste.children[i].style.display = ok ? "" : "none";
+});
+}
+
+const champs = [nom,tel,ville];
+champs.forEach(function(c){
+try { c.value = localStorage.getItem(c.id) || ""; } catch(e) {}
+c.oninput = () => { try { localStorage.setItem(c.id, c.value); } catch(e) {} };
+});
+
+function contacter(){
+location.href = "https://wa.me/" + NUMERO;
+}
+
+function commander(){
+let lignes = "";
+articles.forEach(function(a,i){
+const n = quantite(i);
+if(n) lignes += `\n- ${n} x ${a[2]} ${a[0]} (${document.getElementById("o"+i).value}) : ${n*a[3]} $`;
+});
+if(!lignes){ alert("Choisissez une quantité"); return; }
+if(champs.some(c=>!c.value.trim())){ alert("Remplissez Mon compte"); return; }
+if(!confirm("Total : " + total.textContent + " $. Envoyer la commande ?")) return;
+const texte = `Bonjour, je veux :${lignes}\nTotal : ${total.textContent} $\n${nom.value}, ${tel.value}, ${ville.value}\nLivraison : ${livr.value}\nPaiement : ${paie.value}`;
+location.href = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(texte);
+}
+</script>
