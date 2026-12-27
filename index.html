@@ -24,7 +24,11 @@ button{background:#e4572e;color:#fff;border:0;border-radius:6px}
 <path d="M134 896H335V903H134ZM1067 896H1269V903H1067Z"/>
 </svg>
 </div>
-<h3>Mon compte</h3>
+<h3>Mon compte</h3> 
+<input id="cherche" placeholder="Chercher" oninput="filtrer()">
+<select id="pour" onchange="filtrer()"><option value="">Pour qui ?</option><option>Femmes</option><option>Hommes</option><option>Filles</option><option>Garçons</option><option>Bébés</option></select>
+<select id="type" onchange="filtrer()"><option value="">Tous les articles</option><option>Chaussures</option><option>Hauts</option><option>Bas</option><option>Tissus</option><option>Accessoires</option><option>Parfums</option><option>Beauté</option></select>
+<div id="liste"></div> 
 <input id="nom" placeholder="Nom complet *">
 <input id="tel" type="tel" placeholder="Numéro WhatsApp *">
 <input id="ville" placeholder="Ville et adresse *">
