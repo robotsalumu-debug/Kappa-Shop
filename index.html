@@ -105,8 +105,7 @@ if(!confirm("Total : " + total.textContent + " $. Envoyer la commande ?")) retur
 const texte = `Bonjour, je veux :${lignes}\nTotal : ${total.textContent} $\n${nom.value}, ${tel.value}, ${ville.value}\nLivraison : ${livr.value}\nPaiement : ${paie.value}`;
 location.href = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(texte);
 }
-</script>
-<div style="text-align:center;color:#8b2e12">
+ <div style="text-align:center;color:#8b2e12">
 <h2 style="margin:6px 0">Nzambi a Mpungu</h2>
 <svg width="70" height="70" viewBox="0 0 100 100" fill="currentColor" stroke="currentColor" stroke-width="6">
 <circle cx="50" cy="50" r="30" fill="none"/>
@@ -114,3 +113,4 @@ location.href = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(texte)
 <circle cx="50" cy="10" r="6"/><circle cx="90" cy="50" r="6"/><circle cx="50" cy="90" r="6"/><circle cx="10" cy="50" r="6"/>
 </svg>
 </div>
+</script>
